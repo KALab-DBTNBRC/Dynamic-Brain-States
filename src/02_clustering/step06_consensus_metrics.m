@@ -1,6 +1,6 @@
 function step06_consensus_metrics(prototypesFile, outputDir, doNull)
 % STEP06_CONSENSUS_METRICS  Corrected consensus clustering for choosing K
-% (Supplementary Fig. S2A-D, Table Sx).
+% (Supplementary Fig. S1A-D, Table S1).
 %
 %   step06_consensus_metrics(prototypesFile, outputDir)
 %   step06_consensus_metrics(prototypesFile, outputDir, true)   % ROI-permuted null
@@ -172,7 +172,7 @@ xlabel('Consensus index'); ylabel('CDF'); title('S2B  CDF, K = 2-20'); colormap(
 cb = colorbar; cb.Ticks = linspace(0,1,5); cb.TickLabels = round(linspace(2,20,5)); cb.Label.String = 'K';
 subplot(2,2,3); plot(K_range, DeltaK, 'k-o','LineWidth',1.5,'MarkerFaceColor','k');
 xlabel('K'); ylabel('\DeltaK (relative change in CDF area)'); title('S2C  \DeltaK'); grid on; xlim([2 20]);
-saveas(gcf, fullfile(outputDir, 'FigS2_ABC_quicklook.png'));
+saveas(gcf, fullfile(outputDir, 'FigS1_ABC_quicklook.png'));
 figure('Color','w','Position',[100 100 1500 450]);
 showK = [3 4 5];
 for p = 1:3
@@ -181,5 +181,5 @@ for p = 1:3
     title(sprintf('S2D  K = %d', showK(p)));
 end
 colormap(flipud(gray)); colorbar;
-saveas(gcf, fullfile(outputDir, 'FigS2D_quicklook.png'));
+saveas(gcf, fullfile(outputDir, 'FigS1D_quicklook.png'));
 end

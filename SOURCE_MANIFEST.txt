@@ -1,9 +1,9 @@
 01_component_selection/step01_calculate_fractions.py <- step01_calculate_fractions(1).py [unchanged bytes]
-01_component_selection/step02_motion_highfreq_features.py <- step02_motion_highfreq_features(1).py [unchanged bytes]
+01_component_selection/step02_motion_highfreq_features.py <- step02_motion_highfreq_features(1).py [sampling-frequency helper default aligned]
 01_component_selection/step03_classify_components.py <- step03_classify_components(1).py [unchanged bytes]
 01_component_selection/step04_select_rois.py <- step04_select_rois.py [unchanged bytes]
 02_clustering/step05_concatenate_subjects.m <- step05_concatenate_subjects.m [unchanged bytes]
-02_clustering/step06_consensus_metrics.m <- step06_consensus_metrics.m [unchanged bytes]
+02_clustering/step06_consensus_metrics.m <- step06_consensus_metrics.m [updated supplementary figure labels and output filenames]
 02_clustering/step07_consensus_core.py <- step07_consensus_core.py [unchanged bytes]
 02_clustering/step08_consensus_metrics_python.py <- step08_consensus_metrics_python.py [label/import edits]
 legacy/step09_run_clustering.m <- step09_run_clustering.m [unchanged bytes]
@@ -18,8 +18,8 @@ legacy/step16_heritability_statewise.py <- step16_heritability_statewise(2).py [
 04_statistical_analysis/step17_alcohol_ordinal.R <- GLM code_alcohol_ordinal.R [label/import edits]
 05_figures/figure_01.py <- Figure1_corrected(1).py [unchanged bytes]
 05_figures/figure_02.py <- Figure 2.py [unchanged bytes]
-05_figures/figure_03.py <- Figure 3.py [unchanged bytes]
-05_figures/figure_S1.py <- Supplementary Figure S1.py [unchanged bytes]
+05_figures/figure_03.py <- Figure3_corrected.py [corrected figure source]
+05_figures/figure_S2.py <- Supplementary Figure S1.py [updated figure number]
 05_figures/figure_S3.py <- Supplementary Figure S3.py [unchanged bytes]
 06_tables/table_01.py <- Table1.py [unchanged bytes]
 06_tables/table_02.py <- Table2.py [unchanged bytes]
@@ -28,3 +28,16 @@ legacy/step16_heritability_statewise.py <- step16_heritability_statewise(2).py [
 06_tables/table_S4_head_motion.py <- Supplementary Table S5.py [label/import edits]
 06_tables/table_S5_ACE.py <- Supplementary Table_S4.py [unchanged bytes]
 legacy/table_ACE_older.py <- Supplementary Table_S6.py [unchanged bytes]
+
+2026-11-28 updates: supplementary_data/Supplementary File S1.csv <- classification_results.csv (exact copy); 05_figures/figure_03.py <- Figure3_corrected.py; 05_figures/figure_01.py <- Figure1_corrected.py; private REVIEW.md excluded; README updated.
+
+02_clustering/step09_run_clustering_K4_labels_dynamics.m <- run_clustering_K4_labels_dynamics.m (original, unchanged)
+
+Sampling-frequency helper default aligned with the existing CLI default of 1.39 Hz (TR 0.72 s, rounded). README documents final analysis settings. Exploratory stability-check and static clustering scripts are not included in the final dynamic analysis pipeline.
+
+Historical supporting files (unchanged, not final pipeline):
+legacy/CAP_ConsensusClustering_efficient.m <- CAP_ConsensusClustering_efficient.m
+legacy/Build_Connectivity_Matrix.m <- Build_Connectivity_Matrix.m
+legacy/calculate_metrics.m <- calculate_metrics.m
+
+2026-11-29: Supplementary Files S1–S3 copied byte-for-byte from NeuroImage_Submission(1).zip; supplementary figure numbering and documentation aligned with final manuscript. No analytical changes.

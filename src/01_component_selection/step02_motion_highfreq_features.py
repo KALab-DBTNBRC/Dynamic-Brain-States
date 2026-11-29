@@ -36,7 +36,7 @@ def max_rp_correlation(time_courses, motion_params):
     return np.array(max_corrs)
 
 
-def high_frequency_content(time_courses, fs=1.0, threshold=0.1):
+def high_frequency_content(time_courses, fs=1.39, threshold=0.1):
     """Per IC, the fraction of Welch spectral power at frequencies above threshold."""
     ratios = []
     for tc in time_courses.T:

@@ -2,9 +2,9 @@
 Figure 3, version 11: six panels with large text, in the order of the Results text.
 
 Row 1, brain-state dynamics and alcohol consumption
-  A  Pair similarity (-|twin 1 - twin 2|) of all 12 brain-state measures with drinks per drinking occasion and drinks/week
-  B  Absolute within-pair differences: Visual Network-A dwell time vs drinks per drinking occasion
-  C  Visual Network-A dwell time and drinks per drinking occasion in the pair-similarity, signed-difference, within-pair and
+  A  Pair similarity (-|twin 1 - twin 2|) of all 12 brain-state measures with drinks/day and drinks/week
+  B  Absolute within-pair differences: Visual Network-A dwell time vs drinks/day
+  C  Visual Network-A dwell time and drinks/day in the pair-similarity, signed-difference, within-pair and
      between-pair models
 Row 2, brain-state dynamics and odor identification
   D  Within-pair differences (twin 2 - twin 1): FO DMN vs odor identification (mixed model, within-pair term)
@@ -14,13 +14,13 @@ Row 2, brain-state dynamics and odor identification
 Statistics printed in the panels come from the PI's workbook (Brain_Dynamics_Alcohol_Odor_Results_Final.xlsx,
 from "GLM code_alcohol_ordinal.R"): beta, 95% CI, p and q_12 exactly as in the workbook, so the figure and the
 results tables agree (P_SOURCE = "wald" restores the earlier Wald p from beta / SE with BH q across the 12 brain
-measures). Drinks per drinking occasion is modelled as an ordinal outcome (HCP 0-6 code): its pair-similarity and within/between
-estimates are log-odds (cumulative-link models); signed differences are linear (raw code units). Drinks per week
+measures). Drinks per day is modelled as an ordinal outcome (HCP 0-6 code): its pair-similarity and within/between
+pair-level estimates are log-odds (cumulative-link models); Panel C within/between estimates are from the linear workbook; signed differences are linear (raw code units). Drinks per week
 estimates are linear. Points are the raw pair-level data from the master sheet (twin 1 = lower Subject ID); lines
 are simple least-squares fits with a shaded 95% band (through the origin for signed differences).
 
 Usage:
-  python figure3.py PI_RESULTS.xlsx MASTER.xlsx OUT_DIR
+  python figure3.py PI_RESULTS.xlsx MASTER.xlsx OUT_DIR LINEAR_RESULTS.xlsx
 Requires: pandas, numpy, scipy, matplotlib, statsmodels, openpyxl, python-calamine
 """
 import os
@@ -37,9 +37,9 @@ from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
 warnings.filterwarnings("ignore")
-PI_X, MASTER, OUT = sys.argv[1:4]
+PI_X, MASTER, OUT, LINEAR_X = sys.argv[1:5]
 os.makedirs(OUT, exist_ok=True)
-STEM = os.path.join(OUT, "2026-11-16-figure3-v12")
+STEM = os.path.join(OUT, "Figure3_corrected")
 P_SOURCE = "workbook"          # "workbook": p and q_12 from the workbook; "wald": recomputed from beta / SE
 
 # ------------------------------------------------------------------ style: large, high-contrast text
@@ -56,7 +56,7 @@ plt.rcParams.update({
 STAT_BOX = dict(boxstyle="round,pad=0.35", fc="white", ec=MUTED, lw=1.0, alpha=0.95)
 
 # ------------------------------------------------------------------ PI results, Wald p and q
-PI = pd.read_excel(PI_X, sheet_name=None, engine="calamine")
+PI = pd.read_excel(PI_X, sheet_name=None, engine="openpyxl")
 for k, d in PI.items():
     if "beta" in d:
         d["p_wald"] = 2 * stats.norm.sf(np.abs(d.beta / d.SE))
@@ -70,6 +70,8 @@ for k, grp in [("Alcohol_Pair_Similarity", ["outcome"]), ("Alcohol_Signed_Differ
         d["q_wald"] = d.groupby(grp).p_wald.transform(lambda s: pd.Series(multipletests(s, method="fdr_bh")[1], index=s.index))
     if P_SOURCE == "workbook":                    # the values printed in the results tables
         d["p_wald"], d["q_wald"] = d["p"], d["q_12"]
+LINEAR = pd.read_excel(LINEAR_X, sheet_name="Alcohol_Mixed_Effects", engine="openpyxl")
+LINEAR["p_wald"] = LINEAR["p"]
 DAY, WEEK = "SSAGA_Alc_12_Drinks_Per_Day", "Total_Drinks_7days"
 
 
@@ -216,7 +218,7 @@ axA.text(XA - 0.02, hi, fp(rKey.p_wald) + f"\nq = {rKey.q_wald:.3f}", va="center
 label(axA, "A", "Pair similarity: all brain-state measures", dx=-0.085)
 SRC["A"] = pd.DataFrame(recA)
 
-# ================================================================== B: absolute differences, Visual-A DT and drinks per drinking occasion
+# ================================================================== B: absolute differences, Visual-A DT and drinks/day
 d = P.dropna(subset=["DT1_ad", "day_ad"])
 scatter_fit(axB, d.DT1_ad.values, d.day_ad.values, d.zyg.values, jitter_y=0.13, seed=7)
 box(axB, rKey, q=True)
@@ -226,14 +228,19 @@ axB.set_ylim(-0.45, 4.45); axB.set_yticks([0, 1, 2, 3, 4])
 label(axB, "B", "Absolute difference", dx=-0.03)
 SRC["B_points"] = d[["pair", "zyg", "DT1_ad", "day_ad"]]
 
-# ================================================================== C: Visual-A DT and drinks per drinking occasion in each model
+# ================================================================== C: Visual-A DT and drinks/day in each model
 MODELS = [("Pair similarity", "Alcohol_Pair_Similarity", None),
           ("Signed difference", "Alcohol_Signed_Differences", None),
           ("Within pair", "Alcohol_Mixed_Effects", "within"),
           ("Between pair", "Alcohol_Mixed_Effects", "between")]
 recC = []
 for i, (lab, sh, eff) in enumerate(MODELS):
-    r = pick(sh, brain="DT_State 1", outcome=DAY, **({"effect": eff} if eff else {}))
+    if sh == "Alcohol_Mixed_Effects":
+        d = LINEAR[(LINEAR.brain == "DT_State 1") & (LINEAR.outcome == DAY) & (LINEAR.effect == eff)]
+        assert len(d) == 1
+        r = d.iloc[0]
+    else:
+        r = pick(sh, brain="DT_State 1", outcome=DAY)
     sig = r.p_wald < .05
     axC.plot([r.CI_low, r.CI_high], [i, i], color=BLUE, lw=3.0, solid_capstyle="butt", zorder=3)
     axC.plot(r.beta, i, marker="o", ms=13, mfc=BLUE if sig else "white", mec=BLUE, mew=2.4, zorder=4)
@@ -246,7 +253,7 @@ axC.set_yticks(range(len(MODELS))); axC.set_yticklabels([m[0] for m in MODELS], 
 axC.tick_params(axis="y", length=0); axC.spines["left"].set_visible(False)
 axC.set_xlim(-1.3, 1.3); axC.set_xticks([-1.0, -0.5, 0, 0.5])
 axC.set_xticklabels(["−1.0", "−0.5", "0", "0.5"])
-axC.set_xlabel("β (95% CI, log-odds)\ndrinks per drinking occasion")
+axC.set_xlabel("β (95% CI)\ndrinks per drinking occasion")
 label(axC, "C", "Visual Network-A dwell time", dx=-0.06)
 SRC["C"] = pd.DataFrame(recC)
 
@@ -296,7 +303,7 @@ fig.savefig(STEM + ".pdf")
 fig.savefig(STEM + ".png", dpi=500)   # under 8,000 px wide; the TIFF keeps 600 dpi
 fig.savefig(STEM + ".tiff", dpi=600, pil_kwargs={"compression": "tiff_lzw"})
 SRC["stats_printed"] = pd.DataFrame([
-    {"panel": "A/B", "model": "Alcohol_Pair_Similarity DT_State 1 drinks per drinking occasion", **rKey[["beta", "CI_low", "CI_high", "p_wald", "q_wald"]].to_dict()},
+    {"panel": "A/B", "model": "Alcohol_Pair_Similarity DT_State 1 drinks/day", **rKey[["beta", "CI_low", "CI_high", "p_wald", "q_wald"]].to_dict()},
     {"panel": "D", "model": "Odor_Brain_Mixed FO_State 2 within", **rDf[["beta", "CI_low", "CI_high", "p_wald", "q_wald"]].to_dict()},
     {"panel": "E", "model": "Odor_Brain_Mixed FO_State 3 within", **rEf[["beta", "CI_low", "CI_high", "p_wald", "q_wald"]].to_dict()},
     {"panel": "F", "model": "Odor_Brain_Pair AR_State 2", **rF[["beta", "CI_low", "CI_high", "p_wald", "q_wald"]].to_dict()}])
